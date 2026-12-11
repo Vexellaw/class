@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- GitHub Pages 는 HTTP 헤더를 못 바꾸므로 meta 로 보안 정책(CSP)을 적용해요.
+     스크립트는 이 사이트 파일만, 통신은 Supabase 만 허용돼요. 정책을 풀 때는 신중하게!
+     (배포 후 *.supabase.co 를 내 프로젝트 주소로 바꾸면 더 엄격해져요 — README 참고) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.supabase.co; connect-src https://*.supabase.co; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>동탄중 3학년 8반 · Class of 2027</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div><p class="eb">DONGTAN MIDDLE SCHOOL · CLASS OF 2027</p><h1>동탄중학교<br>3학년 8반</h1><p class="sub">함께한 시간을 정리하고, 졸업을 준비하는 우리 반 공간</p></div>
+  <div class="dd"><small id="ddl"></small><b id="ddn"></b><div class="bar"><i id="ddb"></i></div><small id="ddp"></small></div>
+</div></header>
+<div class="wrap shell">
+  <nav class="side" id="nav" aria-label="메뉴"></nav>
+  <main class="panel"><h2 id="pt"></h2><p id="pd"></p><div id="pb"></div></main>
+</div>
+<footer>동탄중 3학년 8반 · 기록은 Supabase에 저장되고, 개인 기록은 본인만 볼 수 있어요</footer>
+<button id="th" type="button">테마</button>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
