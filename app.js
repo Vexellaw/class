@@ -1,5 +1,4 @@
 "use strict";
-/* ===== 고칠 곳 ===== */
 const CFG={
  start:"2026-03-02", graduation:"2027-01-02", students:[], count:33,
  events:{"2026-12-25":"크리스마스","2027-01-01":"새해","2027-01-02":"졸업식"},
@@ -14,9 +13,7 @@ const CFG={
  quiz:[["우리 반은 몇 반일까?",["6반","7반","8반","9반"],2],["중학교는 몇 년 다닐까?",["2년","3년","4년","5년"],1],["우리 학교 이름은?",["동탄중","수원중","화성중","오산중"],0]],
  todo:["반 단체 사진 찍기","롤링페이퍼 받기","선생님께 감사 편지 쓰기","사물함·책상 정리하기","교과서·도서관 책 반납","친구들과 연락처 교환","졸업 앨범에 넣을 사진 고르기","고등학교 배정·준비물 확인","추억 기록 10개 쓰기","미래의 나에게 편지 쓰기"]
 };
-/* ================== */
 
-/* 다른 사이트가 이 페이지를 iframe 으로 덮어씌우는 공격(클릭재킹) 방어 */
 if(window.top!==window.self){document.documentElement.hidden=true;try{window.top.location.href=window.location.href}catch(e){}}
 
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,"0");
@@ -31,7 +28,6 @@ const arm=(btn,fn)=>{if(btn.dataset.arm){fn();return}btn.dataset.arm=1;const o=b
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const nowIso=()=>new Date().toISOString();
 
-/* ----- 서버에서 온 값은 믿지 않고 형식을 다시 검사해요 ----- */
 const TAGS=["수업","행사","친구","급식","웃긴 일","기타"];
 const cleanTodo=r=>{const done={},custom=[];
  if(r&&typeof r==="object"){
@@ -39,19 +35,17 @@ const cleanTodo=r=>{const done={},custom=[];
   if(Array.isArray(r.custom))for(const x of r.custom.slice(0,30))if(x&&typeof x.t==="string")custom.push({id:cid(x.id)||uid(),t:x.t.slice(0,40)})}
  return {done,custom}};
 
-/* ----- Supabase: 모든 기록은 여기에 저장돼요 (브라우저 저장소는 로그인 토큰만 써요) ----- */
 const BUCKET="class-photos",MAX_UP=5;
 const SB=(()=>{const c=window.APP_CONFIG||{};
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(c.SUPABASE_URL||"")||!c.SUPABASE_ANON_KEY||/YOUR-/.test(c.SUPABASE_ANON_KEY)||!window.supabase)return null;
  try{return window.supabase.createClient(c.SUPABASE_URL,c.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){return null}})();
 
-let CTX=null,CTXP=null;   /* CTX = {user, mem:{nickname,role,banned}|null} */
+let CTX=null,CTXP=null;
 const isDev=()=>!!(CTX&&CTX.mem&&CTX.mem.role==="developer"&&!CTX.mem.banned);
 async function ensureUser(){const {data:{session}}=await SB.auth.getSession();if(session)return session.user;const {data,error}=await SB.auth.signInAnonymously();if(error)throw error;return data.user}
 async function getMember(id){const {data,error}=await SB.from("members").select("nickname,role,banned").eq("user_id",id).maybeSingle();if(error)throw error;return data}
 const loadCtx=()=>CTXP||(CTXP=(async()=>{const user=await ensureUser();CTX={user,mem:await getMember(user.id)};renderNav();return CTX})().catch(e=>{CTXP=null;throw e}));
 
-/* 반 코드를 입력해 입장한 사람만 아래 기능을 쓸 수 있어요 */
 async function gate(b,fn){
  if(!SB){b.append(mk("p","sm","이 기능은 Supabase 연결이 필요해요. config.js 에 주소와 키를 넣고 supabase_setup.sql 을 실행하면 열려요."));return}
  b.append(mk("p","sm","불러오는 중…"));
@@ -74,21 +68,20 @@ function joinForm(b,done){
    done()
   }catch(er){m.textContent="입장하지 못했어요.";btn.disabled=false}}}
 
-/* ----- 사진: 작은 WEBP 로 줄이기 (큰 사진 1024px + 목록용 작은 사진 280px) ----- */
 const thumbPath=p=>p.replace(/(\.[a-z]+)$/,"_t$1");
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 async function encode(bm,side,qs,goal,hard){
  const s=Math.min(1,side/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
  c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));
- const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(bm,0,0,c.width,c.height);   /* 다시 그리면 EXIF(위치 정보 등)가 모두 사라져요 */
- for(const t of ["image/webp","image/jpeg"]){          /* WEBP 를 못 만드는 브라우저(일부 사파리)는 JPEG 로 */
+ const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(bm,0,0,c.width,c.height);
+ for(const t of ["image/webp","image/jpeg"]){
   let last=null;
   for(const q of qs){const bl=await toBlob(c,t,q);if(!bl||bl.type!==t){last=null;break}last=bl;if(bl.size<=goal)return {bl,ext:t==="image/webp"?"webp":"jpg"}}
   if(last&&last.size<=hard)return {bl:last,ext:t==="image/webp"?"webp":"jpg"}}
  throw new Error("size")}
 async function shrink(file){
  let bm;try{bm=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){bm=await createImageBitmap(file)}
- try{const main=await encode(bm,1024,[.7,.6,.5,.42],150*1024,400*1024);
+ try{let main;try{main=await encode(bm,1280,[.86,.8,.74,.68,.6,.52,.45],200*1024,450*1024)}catch(e){main=await encode(bm,1024,[.7,.6,.5,.42],150*1024,400*1024)}
   let thumb=null;try{thumb=await encode(bm,280,[.6,.5,.4],20*1024,80*1024)}catch(e){}
   return {main,thumb:thumb&&thumb.ext===main.ext?thumb:null}}
  finally{bm.close&&bm.close()}}
@@ -97,8 +90,8 @@ function lightbox(src,alt){const o=mk("div","lb"),im=mk("img");im.src=src;im.alt
  const k=e=>{if(e.key==="Escape")close()},close=()=>{o.remove();removeEventListener("keydown",k)};
  o.onclick=close;addEventListener("keydown",k);document.body.append(o)}
 
-const URLC=new Map();   /* 사진 주소를 잠깐 기억해서 같은 사진을 또 받지 않아요 */
-let FLUSH=null;   /* 화면을 옮기기 전에 저장하지 못한 내용을 먼저 저장해요 */
+const URLC=new Map();
+let FLUSH=null;
 
 const APPS={
 log:{t:"추억 기록장",d:"기억나는 순간을 날짜와 함께 남겨요 (나만 볼 수 있어요)",async r(b){await gate(b,async()=>{
@@ -229,7 +222,7 @@ timer:{t:"타이머",d:"타이머와 스톱워치",r(b){
 react:{t:"반응속도",d:"초록색이 되는 순간 눌러요 (입장한 친구는 최고 기록이 저장돼요)",async r(b){
  b.innerHTML=`<div class="zone">눌러서 시작</div><p class="sm" id="bs"></p>`;const z=b.firstChild,bs=b.lastChild;let st=0,tm,ph=0,best=0,can=false;
  const show=()=>{bs.textContent=best>0?`최고 기록 ${best}ms`:(can?"":"반 친구로 입장하면(사진첩 등) 최고 기록이 저장돼요")};
- if(SB){try{const {data:{session}}=await SB.auth.getSession();   /* 이미 로그인된 사람만 확인해요 (계정을 새로 만들지 않아요) */
+ if(SB){try{const {data:{session}}=await SB.auth.getSession();
    if(session){await loadCtx();if(CTX.mem&&!CTX.mem.banned){can=true;const {data}=await SB.from("user_state").select("react_best").eq("user_id",CTX.user.id).maybeSingle();best=data&&data.react_best>0?data.react_best:0}}}catch(e){}}
  if(!b.isConnected)return;show();
  z.onclick=()=>{if(ph===0){ph=1;z.className="zone wt";z.textContent="초록색이 되면 클릭!";tm=setTimeout(()=>{ph=2;z.className="zone go";z.textContent="지금!";st=performance.now()},1000+Math.random()*2500)}
