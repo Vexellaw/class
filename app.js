@@ -1,9 +1,16 @@
 "use strict";
 /* ===== 고칠 곳 ===== */
 const CFG={
- start:"2026-03-02", graduation:"2027-01-08", students:[], count:33,
- events:{"2026-12-25":"크리스마스","2027-01-01":"새해","2027-01-08":"졸업식"},
- tt:[["국어","수학","영어","과학","사회"],["수학","체육","국어","미술","영어"],["과학","영어","사회","국어","음악"],["사회","국어","수학","도덕","체육"],["체육","과학","기술가정","수학","창체"],["창체","창체","자율","동아리","동아리"]],
+ start:"2026-03-02", graduation:"2027-01-02", students:[], count:33,
+ events:{"2026-12-25":"크리스마스","2027-01-01":"새해","2027-01-02":"졸업식"},
+ tt:[["중국어","영어","국어","기가","과학"],
+     ["영어","과학","역사","사회","기가"],
+     ["기가","창체3","사회","역사","수학"],
+     ["국어","국어","미술","수학","영어"],
+     ["체육","기가","중국어","국어","체육"],
+     ["과학","체육","수학","영어","동3"],
+     ["","음악","","과학",""]],
+ ttTimes:["09:05","10:00","10:55","11:50","13:45","14:40","15:35"],
  quiz:[["우리 반은 몇 반일까?",["6반","7반","8반","9반"],2],["중학교는 몇 년 다닐까?",["2년","3년","4년","5년"],1],["우리 학교 이름은?",["동탄중","수원중","화성중","오산중"],0]],
  todo:["반 단체 사진 찍기","롤링페이퍼 받기","선생님께 감사 편지 쓰기","사물함·책상 정리하기","교과서·도서관 책 반납","친구들과 연락처 교환","졸업 앨범에 넣을 사진 고르기","고등학교 배정·준비물 확인","추억 기록 10개 쓰기","미래의 나에게 편지 쓰기"]
 };
@@ -201,8 +208,8 @@ cal:{t:"달력",d:"학급 일정",r(b){let y=new Date().getFullYear(),m=new Date
   g.innerHTML=h};
  b.onclick=e=>{const d=e.target.dataset;if(d.d){m+=+d.d;if(m>11){m=0;y++}if(m<0){m=11;y--}draw()}if(d.k)inf.textContent=d.k.replace(/-/g,".")+"  "+(CFG.events[d.k]||"일정 없음")};draw()}},
 
-tt:{t:"시간표",d:"예시 시간표예요. app.js 에서 실제 걸로 바꿔요",r(b){const w=new Date().getDay(),c=w>0&&w<6?w-1:-1;
- b.innerHTML=`<table><tr><th></th>${"월화수목금".split("").map((x,i)=>`<th${i===c?' class="now"':""}>${x}</th>`).join("")}</tr>${CFG.tt.map((r,p)=>`<tr><th>${p+1}</th>${r.map(s=>`<td>${esc(s)}</td>`).join("")}</tr>`).join("")}</table>`}},
+tt:{t:"시간표",d:"우리 반 시간표예요. 화·목은 7교시까지 있어요",r(b){const w=new Date().getDay(),c=w>0&&w<6?w-1:-1;
+ b.innerHTML=`<table><tr><th></th>${"월화수목금".split("").map((x,i)=>`<th${i===c?' class="now"':""}>${x}</th>`).join("")}</tr>${CFG.tt.map((r,p)=>`<tr><th>${p+1}<br><small>${esc(CFG.ttTimes[p]||"")}</small></th>${r.map((s,i)=>{const [a,t]=String(s).split("|");return `<td${i===c?' class="now"':""}>${esc(a||"")}${t?`<br><small>${esc(t)}</small>`:""}</td>`}).join("")}</tr>`).join("")}</table>`}},
 
 draw:{t:"뽑기·팀·자리",d:"발표 순서, 청소 당번, 팀 편성",r(b){
  b.innerHTML=`<div class="out">?</div><div class="row"><button data-a="one">한 명 뽑기</button><button class="g" data-a="seat">자리 섞기</button></div><div class="row">팀 수<input type="number" min="2" max="10" value="4" class="w76"><button class="g" data-a="team">팀 나누기</button></div><div class="res"></div>`;
